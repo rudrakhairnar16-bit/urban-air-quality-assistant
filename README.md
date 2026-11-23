@@ -52,7 +52,7 @@ npm run test    # Run all tests (vitest)
 - **Single Branch**: `main`
 - **Live Preview**: https://air-quality-assistant.vercel.app
 - **Video**: 4-min walkthrough showing live data entry, Antigravity agents, edge cases
-- **LinkedIn**: "Build in Public" post with technical narrative
+- **LinkedIn**: "Build in Public" post with technical narrative → [https://www.linkedin.com/feed/update/urn:li:activity:7530621260641521665/](https://www.linkedin.com/feed/update/urn:li:activity:7530621260641521665/)
 
 ## 🧪 Test Coverage
 
