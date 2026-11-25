@@ -53,6 +53,7 @@ npm run test    # Run all tests (vitest)
 - **Live Preview**: https://air-quality-assistant.vercel.app
 - **Video**: 4-min walkthrough showing live data entry, Antigravity agents, edge cases
 - **LinkedIn**: "Build in Public" post with technical narrative → [https://www.linkedin.com/feed/update/urn:li:activity:7530621260641521665/](https://www.linkedin.com/feed/update/urn:li:activity:7530621260641521665/)
+- **Instagram Reel**: Vertical demo (90s) → [https://www.instagram.com/p/DgK9esiynyp/](https://www.instagram.com/p/DgK9esiynyp/)
 
 ## 🧪 Test Coverage
 
