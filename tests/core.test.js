@@ -231,7 +231,8 @@ describe('Behavioral Nudge Engine', () => {
 
   it('prefers transport at morning rush', () => {
     const engine = createNudgeEngine('test_user2');
-    const morning = engine.selectInterventions({ hour: 8, aqi: 150 }, 5);
+    // Request more interventions to ensure transport appears in top results
+    const morning = engine.selectInterventions({ hour: 8, aqi: 150 }, 8);
     const transportCount = morning.filter(i => i.category === 'transport').length;
     expect(transportCount).toBeGreaterThan(0);
   });

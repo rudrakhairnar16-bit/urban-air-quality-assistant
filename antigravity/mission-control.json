@@ -4,7 +4,7 @@
   "agents": [
     {
       "id": "scout",
-      "file": "src/agents/scout.agent.js",
+      "file": "src/agents/scout.agent.ts",
       "schedule": "*/15 * * * *",
       "persistence": "background",
       "dependencies": [],
@@ -13,7 +13,7 @@
     },
     {
       "id": "analyst",
-      "file": "src/agents/analyst.agent.js",
+      "file": "src/agents/analyst.agent.ts",
       "schedule": "on_demand",
       "persistence": "ephemeral",
       "dependencies": ["scout"],
@@ -23,7 +23,7 @@
     },
     {
       "id": "strategist",
-      "file": "src/agents/strategist.agent.js",
+      "file": "src/agents/strategist.agent.ts",
       "schedule": "on_demand",
       "persistence": "ephemeral",
       "dependencies": ["analyst"],
@@ -32,8 +32,18 @@
       "triggers": ["analyst_complete"]
     },
     {
+      "id": "narrative",
+      "file": "src/agents/narrative.agent.ts",
+      "schedule": "on_demand",
+      "persistence": "ephemeral",
+      "dependencies": ["strategist"],
+      "inputs": ["strategy", "analysis", "location", "profile"],
+      "outputs": ["aq_narratives"],
+      "triggers": ["strategist_complete"]
+    },
+    {
       "id": "nudge",
-      "file": "src/agents/nudge.agent.js",
+      "file": "src/agents/nudge.agent.ts",
       "schedule": "0 6 * * *",
       "persistence": "background",
       "dependencies": ["strategist"],
@@ -43,7 +53,7 @@
     },
     {
       "id": "sentinel",
-      "file": "src/agents/sentinel.agent.js",
+      "file": "src/agents/sentinel.agent.ts",
       "schedule": "*/5 6-22 * * *",
       "persistence": "background",
       "dependencies": ["scout"],
@@ -53,7 +63,7 @@
     },
     {
       "id": "contributor",
-      "file": "src/agents/contributor.agent.js",
+      "file": "src/agents/contributor.agent.ts",
       "schedule": "0 3 * * *",
       "persistence": "background",
       "dependencies": ["analyst"],
@@ -65,18 +75,19 @@
   "orchestration": {
     "entry_point": "scout",
     "flow": [
-      "scout -> analyst -> strategist",
+      "scout -> analyst -> strategist -> narrative",
       "strategist -> nudge",
       "scout -> sentinel",
       "analyst -> contributor"
     ],
-    "parallel": ["nudge", "sentinel", "contributor"]
+    "parallel": ["nudge", "sentinel", "contributor", "narrative"]
   },
   "data_stores": {
     "aq_latest": { "ttl": 1800000, "source": "scout" },
     "aq_history": { "max_entries": 200, "source": "scout" },
     "aq_analysis": { "ttl": 3600000, "source": "analyst" },
     "aq_strategy": { "ttl": 86400000, "source": "strategist" },
+    "aq_narratives": { "ttl": 86400000, "source": "narrative" },
     "aq_indoor_actual": { "ttl": 86400000, "source": "user_input" }
   },
   "configuration": {

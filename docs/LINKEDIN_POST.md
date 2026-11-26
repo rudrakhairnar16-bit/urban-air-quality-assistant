@@ -35,7 +35,8 @@ Every single routine modification shows exact, actionable metrics:
 
 Check out the code and live demo:
 🔗 GitHub: https://github.com/rudrakhairnar16-bit/urban-air-quality-assistant
-🎥 Demo Video: [Your Video Link]
+🌐 Live Demo: https://air-quality-assistant.vercel.app
+🎥 Demo Video: https://drive.google.com/file/d/1xX1mbAvEMguwTDMRdSNB9zdLlznx7egG/view?usp=sharing
 
 Huge shoutout to the Google DeepMind & Antigravity teams for enabling this paradigm of autonomous agent coordination!
 

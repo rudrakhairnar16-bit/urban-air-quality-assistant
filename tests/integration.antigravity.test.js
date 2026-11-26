@@ -14,6 +14,7 @@ import { strategistAgent } from '../src/agents/strategist.agent.js';
 import { nudgeAgent } from '../src/agents/nudge.agent.js';
 import { sentinelAgent } from '../src/agents/sentinel.agent.js';
 import { contributorAgent } from '../src/agents/contributor.agent.js';
+import { narrativeAgent } from '../src/agents/narrative.agent.ts';
 
 const localStorageMock = {
   store: {},
@@ -40,7 +41,7 @@ describe('Antigravity Integration — Mission Control Contracts', () => {
     it('mission-control.json has valid v1.0 structure', () => {
       expect(missionControl.version).toBe('1.0');
       expect(missionControl.project).toBe('urban-air-quality-assistant');
-      expect(missionControl.agents).toHaveLength(6);
+      expect(missionControl.agents).toHaveLength(7);
       expect(missionControl.orchestration).toBeDefined();
       expect(missionControl.data_stores).toBeDefined();
       expect(missionControl.configuration).toBeDefined();
@@ -54,16 +55,16 @@ describe('Antigravity Integration — Mission Control Contracts', () => {
     });
 
     it('agent IDs match expected set (sorted)', () => {
-      const expectedIds = ['analyst', 'contributor', 'nudge', 'scout', 'sentinel', 'strategist'].sort();
+      const expectedIds = ['analyst', 'contributor', 'narrative', 'nudge', 'scout', 'sentinel', 'strategist'].sort();
       const actualIds = missionControl.agents.map(a => a.id).sort();
       expect(actualIds).toEqual(expectedIds);
     });
   });
 
   describe('Orchestration DAG', () => {
-    it('linear pipeline: scout → analyst → strategist → nudge', () => {
+    it('linear pipeline: scout → analyst → strategist → narrative', () => {
       const flow = missionControl.orchestration.flow;
-      expect(flow).toContain('scout -> analyst -> strategist');
+      expect(flow).toContain('scout -> analyst -> strategist -> narrative');
       expect(flow).toContain('strategist -> nudge');
     });
 
@@ -413,7 +414,7 @@ describe('Antigravity Integration — Agent I/O Contracts', () => {
 describe('Antigravity Integration — Native Tool Usage', () => {
   it('all agents use only: web_browse, fetch, compute, notify, localStorage', () => {
     const allowedTools = ['web_browse', 'fetch', 'compute', 'notify', 'localStorage'];
-    const allAgents = [scoutAgent, analystAgent, strategistAgent, nudgeAgent, sentinelAgent, contributorAgent];
+    const allAgents = [scoutAgent, analystAgent, strategistAgent, narrativeAgent, nudgeAgent, sentinelAgent, contributorAgent];
 
     allAgents.forEach(agent => {
       const tools = agent.tools || [];
@@ -425,7 +426,7 @@ describe('Antigravity Integration — Native Tool Usage', () => {
 
   it('no agent uses non-native tools (axios, puppeteer, etc.)', () => {
     const forbiddenTools = ['axios', 'puppeteer', 'playwright', 'node-fetch', 'cheerio', 'request'];
-    const allAgents = [scoutAgent, analystAgent, strategistAgent, nudgeAgent, sentinelAgent, contributorAgent];
+    const allAgents = [scoutAgent, analystAgent, strategistAgent, narrativeAgent, nudgeAgent, sentinelAgent, contributorAgent];
 
     allAgents.forEach(agent => {
       const tools = agent.tools || [];
