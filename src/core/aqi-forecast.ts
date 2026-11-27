@@ -7,16 +7,6 @@
  */
 
 const MODEL_URL = '/models/aqi-forecast/model.json';
-
-// Dynamic import for browser-only TF.js
-let tf: unknown = null;
-async function getTF() {
-  if (tf) return tf;
-  if (typeof window !== 'undefined') {
-    tf = await import('@tensorflow/tfjs');
-  }
-  return tf;
-}
 const INPUT_WINDOW = 72;  // hours
 const OUTPUT_HORIZON = 48; // hours
 const FEATURES = ['pm25', 'pm10', 'temp', 'humidity', 'wind_speed', 'wind_dir', 'pressure'] as const;
@@ -25,6 +15,12 @@ const N_FEATURES = FEATURES.length;
 let model: unknown = null;
 let scaler: { mean: number[]; std: number[] } | null = null;
 let isLoading = false;
+
+// TF.js loaded from CDN global (excluded from bundle)
+function getTF(): any {
+  if (typeof window === 'undefined') return null;
+  return (window as any).tf;
+}
 
 const AQI_BREAKPOINTS = [
   { max: 50, label: 'Good', color: '#22c55e' },

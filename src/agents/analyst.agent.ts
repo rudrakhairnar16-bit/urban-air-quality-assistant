@@ -5,10 +5,19 @@
  * Output: Analysis package for Strategist
  */
 
-import { forecastAQI } from '../core/aqi-forecast.js';
 import { attributeSources, getSourceMitigation } from '../core/source-attribution.js';
 import { simulateIndoor, optimizeVentilation } from '../core/indoor-physics.js';
 import { startAgentTrace, endAgentTrace, withToolLogging } from '../core/agent-logger.js';
+
+// Lazy-load forecast to keep TF.js out of main bundle
+let forecastAQI: typeof import('../core/aqi-forecast').forecastAQI;
+async function getForecastAQI() {
+  if (!forecastAQI) {
+    const mod = await import('../core/aqi-forecast.js');
+    forecastAQI = mod.forecastAQI;
+  }
+  return forecastAQI;
+}
 
 interface BuildingParams {
   floor: number;
@@ -114,7 +123,8 @@ export const analystAgent = {
       const latest = this.getLatest(storedHistory);
 
       // Forecast first (needed for indoor/ventilation)
-      const forecast = await withToolLogging('forecastAQI', { historyHours: history.length }, () => forecastAQI(history));
+      const forecastFn = await getForecastAQI();
+      const forecast = await withToolLogging('forecastAQI', { historyHours: history.length }, () => forecastFn(history));
       const outdoor = this.prepareOutdoor(forecast);
 
       const [attribution, indoor, ventilation] = await Promise.all([

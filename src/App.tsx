@@ -11,7 +11,6 @@ import Onboarding from './components/Onboarding';
 import LandingPage from './components/LandingPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import MissionControlConsole from './components/MissionControlConsole';
-import { forecastAQI } from './core/aqi-forecast';
 import { attributeSources } from './core/source-attribution';
 import { simulateIndoor, optimizeVentilation } from './core/indoor-physics';
 import { strategistAgent } from './agents/strategist.agent';
@@ -26,6 +25,16 @@ import {
   IconHome,
   IconCpu
 } from './components/Icons';
+
+// Lazy-loaded to keep TF.js out of main bundle
+let forecastAQI: typeof import('./core/aqi-forecast').forecastAQI;
+async function loadForecast() {
+  if (!forecastAQI) {
+    const mod = await import('./core/aqi-forecast');
+    forecastAQI = mod.forecastAQI;
+  }
+  return forecastAQI;
+}
 
 interface LocationData {
   lat: number;
@@ -152,7 +161,7 @@ function App() {
           fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${state.location.lat}&lon=${state.location.lon}&appid=${key}&units=metric`)
         ]);
         const airJson = airResp.status === 'fulfilled' && airResp.value.ok ? await airResp.value.json() : null;
-        const weatherJson = weatherResp.status === 'fulfilled' && weatherResp.value.ok ? await weatherResp.value.json() : null;
+        const weatherJson = weatherResp.status === 'fulfilled' && weatherResp.value.ok ? await weatherJson.value.json() : null;
         if (airJson?.list?.[0]?.components) {
           const comp = airJson.list[0].components;
           const liveLatest = history[history.length - 1];
@@ -168,7 +177,8 @@ function App() {
         console.warn('Live API fetch fallback to synthetic:', err);
       }
 
-      const forecast = await forecastAQI(history);
+      const forecastAQIFn = await loadForecast();
+      const forecast = await forecastAQIFn(history);
       const latest = history[history.length - 1];
       const attribution = attributeSources({
         ...latest, hour: new Date().getHours(), month: new Date().getMonth() + 1,
